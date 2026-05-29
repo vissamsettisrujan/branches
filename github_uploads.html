@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Uploading Files to GitHub — Static & Dynamic Methods</title>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial; max-width:900px; margin:2rem auto; color:#0f172a; background:#f8fafc; line-height:1.6 }
+    header { text-align:center; margin-bottom:1rem }
+    section { background:#fff; padding:1rem 1.25rem; border-radius:8px; box-shadow:0 1px 2px rgba(2,6,23,.06); margin-bottom:1rem }
+    pre { background:#0f172a; color:#e6eef8; padding:.75rem; border-radius:6px; overflow:auto }
+    code { background:#eef2ff; padding:.15rem .35rem; border-radius:4px }
+    ul { margin:0 0 1rem 1.25rem }
+    footer { text-align:center; font-size:.9rem; color:#475569 }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Uploading Files to GitHub</h1>
+    <p class="lead">Static (manual) and dynamic (automated/API) methods with examples.</p>
+  </header>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>There are two broad ways to put files into a GitHub repository or release:</p>
+    <ul>
+      <li><strong>Static / manual:</strong> Upload via the GitHub web UI or push via Git locally.</li>
+      <li><strong>Dynamic / automated:</strong> Use the GitHub API, CLI, or Actions to programmatically upload, update, or publish files.</li>
+    </ul>
+  </section>
+
+  <section id="static-methods">
+    <h2>Static (manual) methods</h2>
+    <h3>1) Web UI — Upload files</h3>
+    <p>Use the repository page: <strong>Add file → Upload files</strong>, then drag-and-drop or browse. Commit from the UI to a branch.</p>
+
+    <h3>2) Git (push from local)</h3>
+    <p>Common workflow from your machine:</p>
+    <pre><code>git clone https://github.com/OWNER/REPO.git
+cd REPO
+# add files
+git add myfile.txt
+git commit -m "Add myfile"
+git push origin main
+</code></pre>
+    <p>This is the standard way to manage repository source files.</p>
+
+    <h3>3) Releases (manual upload)</h3>
+    <p>Create a release in the GitHub Releases UI and upload binary artifacts (zip, exe, etc.) as release assets.</p>
+
+    <h3>4) GitHub Pages (static hosting)</h3>
+    <p>To serve static files (website): push HTML/CSS to a branch (e.g., <code>gh-pages</code>) or to the <code>/docs</code> folder and enable Pages in repo settings.</p>
+  </section>
+
+  <section id="dynamic-methods">
+    <h2>Dynamic (automated / API) methods</h2>
+    <h3>1) GitHub REST API — Create or update file</h3>
+    <p>Endpoint: <code>PUT /repos/{owner}/{repo}/contents/{path}</code>. You send JSON with a commit message, base64-encoded content, and target branch.</p>
+    <pre><code>curl -X PUT -H "Authorization: token GITHUB_TOKEN" \
+  -d '{
+    "message": "Add file via API",
+    "content": "BASE64_CONTENT",
+    "branch": "main"
+  }' \
+  https://api.github.com/repos/OWNER/REPO/contents/path/to/file.txt
+
+# Replace BASE64_CONTENT with base64 -w0 myfile.txt (or use equivalent on Windows)
+</code></pre>
+    <p>Note: To update a file you must include the current file <code>sha</code> value in the JSON.</p>
+
+    <h3>2) Upload release assets via API</h3>
+    <p>Use the Releases API to create a release, then upload files to the release's <code>upload_url</code>. Example (simplified):</p>
+    <pre><code># create release (returns upload_url)
+curl -X POST -H "Authorization: token GITHUB_TOKEN" \
+  -d '{"tag_name":"v1.0.0","name":"v1.0.0"}' \
+  https://api.github.com/repos/OWNER/REPO/releases
+
+# upload asset (replace UPLOAD_URL and FILENAME)
+curl -X POST -H "Authorization: token GITHUB_TOKEN" \
+  -H "Content-Type: application/zip" \
+  --data-binary @build.zip \
+  "UPLOAD_URL?name=build.zip"
+</code></pre>
+
+    <h3>3) GitHub CLI (<code>gh</code>)</h3>
+    <p>The <code>gh</code> CLI supports operations like creating releases and uploading assets, and can be scripted.</p>
+    <pre><code># create release
+gh release create v1.0.0 build.zip --repo OWNER/REPO
+</code></pre>
+
+    <h3>4) GitHub Actions (CI) — upload artifacts or deploy</h3>
+    <p>Use Actions to run workflows that build your project and upload artifacts or deploy to GitHub Pages. Examples:</p>
+    <pre><code># workflow snippet: upload artifact
+- name: Upload artifact
+  uses: actions/upload-artifact@v4
+  with:
+    name: my-artifact
+    path: path/to/output/
+
+# workflow snippet: deploy to pages
+- name: Deploy to GitHub Pages
+  uses: peaceiris/actions-gh-pages@v3
+  with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+    publish_dir: ./public
+</code></pre>
+
+    <h3>5) Direct uploads to packages or external storage</h3>
+    <p>For large or frequently updated binary assets, prefer GitHub Packages, Releases, or external object storage (S3, Azure Blob) instead of storing large files in the Git history. Use Git LFS for large file versioning when needed.</p>
+  </section>
+
+  <section id="practical-tips">
+    <h2>Practical tips & security</h2>
+    <ul>
+      <li>Never embed plain tokens in code—use repository secrets for workflows.</li>
+      <li>Prefer Releases or external object storage for large binaries; use Git LFS when versioning large files in the repo is required.</li>
+      <li>Automate uploads via CI (GitHub Actions) or the <code>gh</code> CLI for reproducibility.</li>
+      <li>When using the API, ensure content is base64-encoded and include the correct <code>sha</code> for updates.</li>
+    </ul>
+  </section>
+
+  <section id="examples-summary">
+    <h2>Quick examples summary</h2>
+    <ul>
+      <li>Manual file: use the web UI <strong>Add file → Upload files</strong>.</li>
+      <li>Source files: use <code>git add/commit/push</code>.</li>
+      <li>Programmatic file: use the REST API <code>PUT /contents</code> with base64 content.</li>
+      <li>Release asset: create release, upload binary via API or <code>gh release</code>.</li>
+      <li>CI uploads: use Actions and <code>actions/upload-artifact</code> or deploy to Pages.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Created as a concise reference for uploading files to GitHub.</p>
+  </footer>
+</body>
+</html>
