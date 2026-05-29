@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Git vs GitHub — Quick Guide</title>
+  <style>
+    body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; line-height:1.6; padding:2rem; max-width:900px; margin:0 auto; color:#0f172a; background:#f8fafc }
+    header { text-align:center; margin-bottom:1.5rem }
+    h1 { margin:0 0 .25rem 0; font-size:1.8rem }
+    p.lead { color:#475569; margin:0 0 1rem 0 }
+    section { background:#fff; padding:1rem 1.25rem; border-radius:8px; box-shadow:0 1px 2px rgba(2,6,23,.06); margin-bottom:1rem }
+    h2 { margin-top:0 }
+    pre { background:#0f172a; color:#e6eef8; padding: .75rem; border-radius:6px; overflow:auto }
+    ul { margin:0 0 1rem 1.25rem }
+    footer { text-align:center; font-size:.9rem; color:#475569; margin-top:.75rem }
+    .diff { display:flex; gap:.5rem; flex-wrap:wrap }
+    .box { flex:1 1 240px }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Git vs GitHub — Quick Guide</h1>
+    <p class="lead">Concise overview, basic commands, and key differences.</p>
+  </header>
+
+  <section id="git-overview">
+    <h2>What is Git?</h2>
+    <p>Git is a distributed version control system (VCS) for tracking changes in source code during software development. It runs locally on your machine and helps you record snapshots of your project history, create branches, merge changes, and collaborate via patches.</p>
+    <ul>
+      <li><strong>Type:</strong> Version control system (tool)</li>
+      <li><strong>Scope:</strong> Local and distributed history management</li>
+      <li><strong>Main use:</strong> Track changes, branch & merge, create commits</li>
+    </ul>
+  </section>
+
+  <section id="github-overview">
+    <h2>What is GitHub?</h2>
+    <p>GitHub is a web-based hosting service for Git repositories. It provides remote storage for Git projects plus collaboration features like pull requests, issue tracking, project boards, actions (CI/CD), and social coding tools.</p>
+    <ul>
+      <li><strong>Type:</strong> Hosting platform and service</li>
+      <li><strong>Scope:</strong> Remote repository hosting, collaboration and CI/CD</li>
+      <li><strong>Main use:</strong> Share repositories, manage contributions, run automation</li>
+    </ul>
+  </section>
+
+  <section id="differences">
+    <h2>Key differences</h2>
+    <div class="diff">
+      <div class="box">
+        <h3>Git</h3>
+        <ul>
+          <li>Tool you install locally</li>
+          <li>Manages commits, branches, merges on your machine</li>
+          <li>Distributed by design — every clone has full history</li>
+          <li>No built-in web UI or collaboration features</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>GitHub</h3>
+        <ul>
+          <li>Web-based hosting service for Git repositories</li>
+          <li>Provides pull requests, issues, code review, and CI/CD</li>
+          <li>Central place to share repos and collaborate</li>
+          <li>Requires Git (or similar client) to push/pull</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="basic-commands">
+    <h2>Basic Git commands</h2>
+    <p>Common commands you'll use in a terminal:</p>
+    <pre><code>git init                # create a new local repository
+
+git clone <url>         # copy a remote repo to your machine
+
+git status              # show changed files
+
+git add <file>          # stage changes for commit
+
+git commit -m "msg"    # record a snapshot
+
+git branch              # list branches
+
+git checkout <branch>   # switch branches
+
+git merge <branch>      # merge another branch into current
+
+git pull                # fetch + merge from remote
+
+git push                # upload commits to remote
+</code></pre>
+  </section>
+
+  <section id="workflow-example">
+    <h2>Typical workflow (local + remote)</h2>
+    <ol>
+      <li>Clone a remote repo: <code>git clone</code></li>
+      <li>Create a branch: <code>git checkout -b feature</code></li>
+      <li>Make changes, stage, and commit</li>
+      <li>Push the branch to GitHub: <code>git push -u origin feature</code></li>
+      <li>Open a pull request on GitHub for review</li>
+      <li>Merge after approval; pull updates locally</li>
+    </ol>
+  </section>
+
+  <section id="when-to-use-which">
+    <h2>When to use which?</h2>
+    <ul>
+      <li>Use <strong>Git</strong> for versioning and local history management.</li>
+      <li>Use <strong>GitHub</strong> to host, share, review, and automate workflows for Git repositories.</li>
+      <li>They work together: Git does the VCS work; GitHub provides collaboration and hosting.</li>
+    </ul>
+  </section>
+
+  <section id="resources">
+    <h2>Resources to learn more</h2>
+    <ul>
+      <li><a href="https://git-scm.com/book/en/v2" target="_blank">Pro Git book</a></li>
+      <li><a href="https://docs.github.com/en" target="_blank">GitHub Docs</a></li>
+      <li><a href="https://try.github.io/" target="_blank">Try Git interactive</a></li>
+    </ul>
+  </section>
+
+  <footer>
+    Created as a concise Git vs GitHub reference.
+  </footer>
+</body>
+</html>
